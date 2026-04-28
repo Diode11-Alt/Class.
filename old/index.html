@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberForge | Ethical Hacking Roadmap</title>
+    <meta name="description" content="A curated, interactive roadmap for college students to master ethical hacking and cybersecurity.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="neon-text"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>CYBERFORGE</span>
+            </div>
+            <nav>
+                <div id="progress-bar-container" style="width: 200px; height: 4px; background: var(--border-color); border-radius: 2px;">
+                    <div id="progress-bar" style="width: 0%; height: 100%; background: var(--accent-color); transition: width 0.5s ease;"></div>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <aside class="sidebar">
+                <h3 style="margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 0.8rem; letter-spacing: 0.1rem; text-transform: uppercase;">Roadmap Phases</h3>
+                <div id="roadmap-list" class="roadmap-container">
+                    <!-- Phases will be injected here -->
+                </div>
+            </aside>
+
+            <section class="content-panel" id="main-content">
+                <div id="welcome-screen">
+                    <h1 class="neon-text" style="font-size: 3.5rem; margin-bottom: 1rem;">Forge Your Career in Security.</h1>
+                    <p style="font-size: 1.2rem; color: var(--text-secondary); max-width: 600px; margin-bottom: 2.5rem;">
+                        A structured, hands-on path designed for CS students. Master the fundamentals, exploit vulnerabilities, and learn to defend the digital frontier.
+                    </p>
+                    <button id="start-btn" style="padding: 1rem 2rem; background: var(--accent-color); color: var(--bg-color); border: none; border-radius: 8px; font-family: var(--font-heading); font-weight: 700; cursor: pointer; transition: var(--transition);">
+                        GET STARTED
+                    </button>
+                </div>
+
+                <div id="topic-content" style="display: none;">
+                    <!-- Topic details will be injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="data/curriculum.js"></script>
+    <script src="labs/terminal.js"></script>
+    <script src="labs/sqli.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
