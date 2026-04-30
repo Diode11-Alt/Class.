@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/lib/club-auth'
 
 export async function POST(req: NextRequest) {
     const session = await getSession()

@@ -24,7 +24,6 @@ export const metadata: Metadata = {
   description: "Forge Your Career in Security",
 };
 
-import { AuthProvider } from "@/components/AuthProvider";
 
 export default function RootLayout({
   children,
@@ -32,11 +31,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}>
-      <body>
-        <AuthProvider>
-          {children}
-        </AuthProvider>
+    <html lang="en">
+      <body className={`${dmSans.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}>
+        {children}
       </body>
     </html>
   );

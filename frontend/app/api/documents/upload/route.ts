@@ -3,7 +3,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/lib/club-auth'
 
 export async function POST(req: NextRequest) {
     const session = await getSession()
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
             title,
             file_url: urlData.publicUrl,
             file_type: fileType,
-            uploaded_by: session.user.id,
+            uploader_id: session.user.id,
         })
 
     if (insertError) {

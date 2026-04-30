@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/lib/club-auth'
 
 export async function GET(req: NextRequest, props: { params: Promise<{ intake: string }> }) {
     const session = await getSession()
@@ -14,7 +14,7 @@ export async function GET(req: NextRequest, props: { params: Promise<{ intake: s
     const { data: members, error } = await supabase
         .from('members')
         .select('id, full_name, avatar_url, role, club_post, current_semester, student_id, joined_at, points, status')
-        .eq('intake_year', intake_year)
+        .eq('intake', String(intake_year))
         .order('points', { ascending: false })
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })

@@ -6,7 +6,7 @@ import Avatar from '@/components/ui/Avatar'
 import { ArrowLeft, Clock, ShieldCheck, Heart, MessageSquare } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import Image from 'next/image'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 import CommentForm from '@/components/portal/CommentForm'
 
 

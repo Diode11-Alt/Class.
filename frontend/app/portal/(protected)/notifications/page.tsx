@@ -1,17 +1,15 @@
-// app/portal/notifications/page.tsx — IIMS IT Club System Alerts (v4.0)
+// app/portal/notifications/page.tsx — IIMS IT Club System Alerts
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import NotificationsList from '@/components/portal/NotificationsList'
 import { redirect } from 'next/navigation'
 import { ShieldAlert, BellRing } from 'lucide-react'
-import { getSession, getMember } from '@/lib/auth'
-
-
+import { getUser, getMember } from '@/lib/club-auth'
 
 export default async function NotificationsPage() {
-    const session = await getSession()
-    if (!session) redirect('/portal/login')
+    const user = await getUser()
+    if (!user) redirect('/login')
 
-    const member = await getMember(session.user.id)
+    const member = await getMember(user.id)
     if (!member) redirect('/portal/pending')
 
     const supabase = createAdminSupabaseClient()
@@ -29,7 +27,7 @@ export default async function NotificationsPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-cosmic-brand/10 text-[#1976D2] font-bold text-[10px] uppercase tracking-widest mb-3 border border-[#FFEBEE]">
+                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm bg-cosmic-brand/10 text-cosmic-brand font-bold text-[10px] uppercase tracking-widest mb-3 border border-cosmic-accent">
                         <ShieldAlert className="h-3 w-3" /> Priority Inbox
                     </div>
                     <h1 className="text-3xl md:text-5xl font-bold text-cosmic-black leading-tight">

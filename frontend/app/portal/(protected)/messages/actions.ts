@@ -3,7 +3,7 @@
 
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 /**

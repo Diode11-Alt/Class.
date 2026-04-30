@@ -3,7 +3,7 @@
 
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/lib/club-auth'
 import { z } from 'zod'
 
 const profileSchema = z.object({
@@ -46,7 +46,7 @@ export async function updateProfile(formData: FormData) {
 
         const { error } = await (supabase
             .from('members'))
-            .update(updatePayload)
+            .update(updatePayload as any)
             .eq('user_id', session.user.id)
 
         if (error) {

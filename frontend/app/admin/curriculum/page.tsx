@@ -1,6 +1,8 @@
 import { getCurriculum } from '@/lib/data';
 import Link from 'next/link';
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminCurriculumPage() {
   const phases = await getCurriculum();
 

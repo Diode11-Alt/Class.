@@ -1,7 +1,7 @@
 // app/api/admin/team/route.ts — Admin Team/Role Management API (v4.0 Spec-Compliant)
 // Team members are just members with admin/superadmin roles (CONTEXT.md §7)
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, handleAuthError } from '@/lib/auth'
+import { assertRole, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 

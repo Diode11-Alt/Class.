@@ -1,31 +1,17 @@
-import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
-import { verifyToken } from '@/lib/firebaseAdmin';
-import { getUserRole } from '@/lib/adminData';
-import Link from 'next/link';
+import { redirect } from 'next/navigation'
+import { assertRole } from '@/lib/club-auth'
+import Link from 'next/link'
 
 export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
-
-  if (!token) {
-    redirect('/login');
-  }
-
-  const userRecord = await verifyToken(token);
-  if (!userRecord) {
-    redirect('/login');
-  }
-
-  const role = await getUserRole(userRecord.uid);
-  
-  if (role !== 'admin') {
-    // Normal users get kicked back to the standard dashboard
-    redirect('/');
+  let adminMember
+  try {
+    adminMember = await assertRole('admin')
+  } catch (err) {
+    redirect('/login')
   }
 
   return (
@@ -38,8 +24,8 @@ export default async function AdminLayout({
         <div className="sidebar-user">
           <div className="user-avatar" style={{background: 'var(--red)'}}>A</div>
           <div className="user-info">
-            <span className="user-name">Super Admin</span>
-            <span className="user-score" style={{color: 'var(--red)'}}>{userRecord.email}</span>
+            <span className="user-name">{adminMember.full_name}</span>
+            <span className="user-score" style={{color: 'var(--red)'}}>{adminMember.email}</span>
           </div>
         </div>
         <nav className="sidebar-nav">
@@ -54,8 +40,8 @@ export default async function AdminLayout({
             <span className="nav-item-text">Manage Personnel</span>
           </Link>
           <div className="nav-phase-label">Return</div>
-          <Link href="/" className="nav-item">
-            <span className="nav-item-text">Exit to User Dashboard</span>
+          <Link href="/portal/dashboard" className="nav-item">
+            <span className="nav-item-text">Exit to Portal</span>
           </Link>
         </nav>
       </div>

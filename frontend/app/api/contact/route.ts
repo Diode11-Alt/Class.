@@ -4,11 +4,11 @@ import { contactSchema } from '@/lib/validations'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { Resend } from 'resend'
 import { contactFormLimiter } from '@/lib/ratelimit'
-import { SDiffStoreCommand } from '@upstash/redis'
-import { rootCertificates } from 'tls'
+// import { SDiffStoreCommand } from '@upstash/redis'
+// import { rootCertificates } from 'tls'
 import { combineChunks } from '@supabase/ssr'
 import { Didact_Gothic, Intel_One_Mono } from 'next/font/google'
-import { LucideSquircleDashed } from 'lucide-react'
+import { MessageSquare } from 'lucide-react'
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
     try {

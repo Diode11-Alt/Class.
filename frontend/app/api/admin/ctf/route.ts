@@ -1,6 +1,6 @@
 // app/api/admin/ctf/route.ts — Admin CTF Challenge Management API
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, handleAuthError } from '@/lib/auth'
+import { assertRole, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 import { hashFlag } from '@/lib/crypto'

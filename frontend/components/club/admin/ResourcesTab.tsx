@@ -5,9 +5,9 @@ import { useState } from 'react'
 import { FileText, Download, Trash2, ExternalLink, ShieldCheck, FileType, Database, Plus, Search, Loader2 } from 'lucide-react'
 import { deleteResource } from '@/app/portal/(protected)/admin/actions'
 import { restoreDocument } from '@/app/portal/(protected)/resources/actions'
-import { formatFileSize, formatDate } from '@/lib/utils'
+import { formatDate, cn } from '@/lib/utils'
+const formatFileSize = (bytes: number) => (bytes / 1024 / 1024).toFixed(2) + ' MB';
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
 
 export default function ResourcesTab({ resources, refresh }: { resources: any[], refresh: () => void }) {
     const [isLoading, setIsLoading] = useState<string | null>(null)

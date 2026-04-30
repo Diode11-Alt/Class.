@@ -1,7 +1,7 @@
 // app/api/members/search/route.ts — Member Search API
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 
 export async function GET(req: NextRequest) {
     const session = await getSession()

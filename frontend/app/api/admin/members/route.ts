@@ -1,6 +1,6 @@
 // app/api/admin/members/route.ts — Admin Members API (v4.0 Spec-Compliant)
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, assertSuperadminOrPresident, assertSuperadminOrPresidentOrAdmin, handleAuthError } from '@/lib/auth'
+import { assertRole, assertSuperadminOrPresident, assertSuperadminOrPresidentOrAdmin, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
@@ -78,7 +78,7 @@ export async function PATCH(req: NextRequest) {
             updateData.approved_by = admin.id
         }
 
-        const { error } = await supabase.from('members').update(updateData).eq('id', id)
+        const { error } = await supabase.from('members').update(updateData as any).eq('id', id)
         if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
         // Audit log

@@ -1,10 +1,23 @@
 import PhaseForm from '@/components/admin/PhaseForm';
-import { getPhaseById } from '@/lib/adminData';
+import { createAdminSupabaseClient } from '@/lib/supabase/server';
+import { assertRole } from '@/lib/club-auth';
 import Link from 'next/link';
+
+async function getPhaseById(id: string) {
+  await assertRole('admin');
+  const supabase = createAdminSupabaseClient();
+  const { data } = await supabase
+    .from('academy_phases')
+    .select('*')
+    .eq('id', id)
+    .single();
+  return data;
+}
 
 export default async function EditPhasePage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
-  const phase = await getPhaseById(params.id);
+  const phase = await getPhaseById(params.id) as any;
+  if (!phase) return <div>Phase not found</div>;
 
   return (
     <div className="view">

@@ -15,9 +15,9 @@ export default async function EditModulePage(props: { params: Promise<{ id: stri
   // Actually, wait, getModuleData formats it as strings! Let's format it for the form.
   const initialData = {
     ...moduleData,
-    keyPoints: moduleData.keyPoints?.map((text: string) => ({ text })) || [],
-    resources: moduleData.resources || [],
-    questions: moduleData.questions || [],
+    keyPoints: (Array.isArray(moduleData.keyPoints) ? moduleData.keyPoints : []).map((text: any) => ({ text: typeof text === 'string' ? text : '' })),
+    resources: Array.isArray(moduleData.resources) ? moduleData.resources : [],
+    questions: Array.isArray(moduleData.questions) ? moduleData.questions : [],
   };
 
   return (

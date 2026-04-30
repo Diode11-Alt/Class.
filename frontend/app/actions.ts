@@ -1,27 +1,27 @@
 'use server';
 
+import { getUser, getMember, assertRole } from '@/lib/club-auth';
 import { completeModule } from '@/lib/data';
-import { verifyToken } from '@/lib/firebaseAdmin';
-import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { createAdminSupabaseClient } from '@/lib/supabase/server';
+
+// ─── Academy Actions ──────────────────────────────────────────────────────────
 
 export async function submitModuleProgress(moduleId: string) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
-
-  if (!token) {
+  const user = await getUser();
+  if (!user) {
     return { success: false, error: 'Not authenticated' };
   }
 
-  const userRecord = await verifyToken(token);
-  if (!userRecord) {
-    return { success: false, error: 'Invalid token' };
+  const member = await getMember(user.id);
+  if (!member) {
+    return { success: false, error: 'Member profile not found' };
   }
 
   try {
-    await completeModule(userRecord.uid, moduleId);
+    await completeModule(member.id, moduleId);
     revalidatePath('/');
-    revalidatePath(`/module/${moduleId}`);
+    revalidatePath(`/portal/academy/module/${moduleId}`);
     return { success: true };
   } catch (error: any) {
     console.error('Failed to complete module:', error);
@@ -29,68 +29,130 @@ export async function submitModuleProgress(moduleId: string) {
   }
 }
 
-// --- Admin Actions ---
-import { getUserRole, createPhase, updatePhase, deletePhase, createModule, updateModule, deleteModule } from '@/lib/adminData';
+// ─── Admin Actions ────────────────────────────────────────────────────────────
 
 async function verifyAdmin() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('token')?.value;
-  if (!token) throw new Error('Not authenticated');
-  const userRecord = await verifyToken(token);
-  if (!userRecord) throw new Error('Invalid token');
-  const role = await getUserRole(userRecord.uid);
-  if (role !== 'admin') throw new Error('Unauthorized');
-  return true;
+  const member = await assertRole('admin');
+  return member;
 }
 
-export async function adminCreatePhaseAction(data: any) {
+export async function adminCreatePhaseAction(data: {
+  title: string;
+  description?: string;
+  order_index?: number;
+}) {
   await verifyAdmin();
-  await createPhase(data);
+  const supabase = createAdminSupabaseClient();
+
+  const { error } = await supabase.from('academy_phases' as any).insert({
+    title: data.title,
+    description: data.description || '',
+    order_index: data.order_index || 0,
+  });
+
+  if (error) throw new Error(error.message);
   revalidatePath('/admin/curriculum');
-  revalidatePath('/');
+  revalidatePath('/portal/academy');
 }
 
-export async function adminUpdatePhaseAction(id: string, data: any) {
+export async function adminUpdatePhaseAction(id: string, data: {
+  title?: string;
+  description?: string;
+  order_index?: number;
+  is_active?: boolean;
+}) {
   await verifyAdmin();
-  await updatePhase(id, data);
+  const supabase = createAdminSupabaseClient();
+
+  const { error } = await supabase
+    .from('academy_phases' as any)
+    .update(data)
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
   revalidatePath('/admin/curriculum');
-  revalidatePath('/');
+  revalidatePath('/portal/academy');
 }
 
 export async function adminDeletePhaseAction(id: string) {
   await verifyAdmin();
-  await deletePhase(id);
+  const supabase = createAdminSupabaseClient();
+
+  const { error } = await supabase
+    .from('academy_phases' as any)
+    .delete()
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
   revalidatePath('/admin/curriculum');
-  revalidatePath('/');
+  revalidatePath('/portal/academy');
 }
 
-export async function adminCreateModuleAction(data: any) {
+export async function adminCreateModuleAction(data: {
+  phase_id: string;
+  title: string;
+  description?: string;
+  content?: string;
+  order_index?: number;
+  points?: number;
+  video_url?: string;
+}) {
   await verifyAdmin();
-  await createModule(data);
+  const supabase = createAdminSupabaseClient();
+
+  const { error } = await supabase.from('academy_modules' as any).insert({
+    phase_id: data.phase_id,
+    title: data.title,
+    description: data.description || '',
+    content: data.content || '',
+    order_index: data.order_index || 0,
+    points: data.points || 10,
+    video_url: data.video_url || null,
+  });
+
+  if (error) throw new Error(error.message);
   revalidatePath('/admin/curriculum');
-  revalidatePath('/');
+  revalidatePath('/portal/academy');
 }
 
-export async function adminUpdateModuleAction(id: string, moduleData: any, relatedData?: { keyPoints: any[], resources: any[], questions: any[] }) {
+export async function adminUpdateModuleAction(id: string, data: {
+  title?: string;
+  description?: string;
+  summary?: string;
+  content?: string;
+  duration?: string;
+  order_index?: number;
+  points?: number;
+  video_url?: string;
+  is_active?: boolean;
+  resources?: any;
+  questions?: any;
+  keyPoints?: any;
+  [key: string]: any;
+}) {
   await verifyAdmin();
-  await updateModule(id, moduleData);
-  
-  if (relatedData) {
-    // We would import supabase client to perform complex relational updates
-    // For simplicity, we can do it via a specialized function in adminData.ts
-    // Let's assume we create syncModuleRelations in adminData.ts
-    const { syncModuleRelations } = await import('@/lib/adminData');
-    await syncModuleRelations(id, relatedData);
-  }
+  const supabase = createAdminSupabaseClient();
 
+  const { error } = await supabase
+    .from('academy_modules' as any)
+    .update(data)
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
   revalidatePath('/admin/curriculum');
-  revalidatePath(`/admin/curriculum/module/${id}`);
-  revalidatePath(`/module/${id}`);
+  revalidatePath(`/portal/academy/module/${id}`);
 }
 
 export async function adminDeleteModuleAction(id: string) {
   await verifyAdmin();
-  await deleteModule(id);
+  const supabase = createAdminSupabaseClient();
+
+  const { error } = await supabase
+    .from('academy_modules' as any)
+    .delete()
+    .eq('id', id);
+
+  if (error) throw new Error(error.message);
   revalidatePath('/admin/curriculum');
-  revalidatePath('/');
+  revalidatePath('/portal/academy');
 }

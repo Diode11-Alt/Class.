@@ -1,6 +1,6 @@
 // app/api/admin/upload/route.ts — Admin Upload API (v4.0 Spec-Compliant)
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, handleAuthError } from '@/lib/auth'
+import { assertRole, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 
 const ALLOWED_BUCKETS = ['event-images', 'public-gallery', 'team-avatars', 'club-documents', 'ctf-files']

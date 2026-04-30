@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: hacklab-db
+    environment:
+      POSTGRES_USER: hacklab
+      POSTGRES_PASSWORD: hacklab_local
+      POSTGRES_DB: hacklab
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docs/full_consolidated_schema.sql:/docker-entrypoint-initdb.d/init.sql
+
+  redis:
+    image: redis:7-alpine
+    container_name: hacklab-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:

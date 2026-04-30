@@ -1,4 +1,23 @@
-import { getAdminStats } from '@/lib/adminData';
+// app/admin/page.tsx — Admin Dashboard (Supabase-native)
+import { createAdminSupabaseClient } from '@/lib/supabase/server';
+import { assertRole } from '@/lib/club-auth';
+
+async function getAdminStats() {
+  await assertRole('admin');
+  const supabase = createAdminSupabaseClient();
+
+  const [members, completions, modules] = await Promise.all([
+    supabase.from('members').select('id', { count: 'exact', head: true }),
+    supabase.from('module_progress').select('id', { count: 'exact', head: true }),
+    supabase.from('academy_modules').select('id', { count: 'exact', head: true }).eq('is_active', true),
+  ]);
+
+  return {
+    totalUsers: members.count || 0,
+    totalCompletions: completions.count || 0,
+    totalModules: modules.count || 0,
+  };
+}
 
 export default async function AdminDashboardPage() {
   const stats = await getAdminStats();

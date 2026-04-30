@@ -2,7 +2,7 @@
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import MessagesShell from '@/components/portal/MessagesShell'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 
 interface Participation {
     conversation_id: string

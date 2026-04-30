@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { ShieldCheck, Calendar, ArrowRight, Megaphone, Terminal, Trophy, MessageSquare, ChevronRight, GraduationCap, Inbox, Users } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import Avatar from '@/components/ui/Avatar'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 import { Suspense } from 'react'
 
 export default async function DashboardPage() {

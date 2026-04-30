@@ -30,7 +30,7 @@ export default function ModuleForm({ initialData, phaseId }: { initialData?: any
 
     try {
       if (initialData) {
-        await adminUpdateModuleAction(initialData.id, moduleData, { keyPoints, resources, questions });
+        await adminUpdateModuleAction(initialData.id, { ...moduleData, resources, questions, keyPoints });
       } else {
         await adminCreateModuleAction(moduleData);
         // On create, we can't easily sync relations because the module ID might be new if we used UUIDs,

@@ -31,8 +31,8 @@ export default function Avatar({ src, name, size = 'md', className }: AvatarProp
 
     if (src) {
         return (
-            <div className={cn('relative rounded-full overflow-hidden bg-[#F3F4F6] flex-shrink-0', sizeClass, className)}>
-                <Image src={src} alt={name ?? 'Avatar'} fill className="object-cover" sizes="56px" />
+            <div className={cn('relative rounded-full overflow-hidden bg-[#F3F4F6] flex-shrink-0 flex items-center justify-center', sizeClass, className)}>
+                <Image src={src} alt={name ?? 'Avatar'} width={120} height={120} className="object-cover w-full h-full" />
             </div>
         )
     }

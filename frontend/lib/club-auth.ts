@@ -1,160 +1,134 @@
-// lib/auth.ts — Auth helpers for IIMS IT Club Portal
-// assertRole() is the FIRST call in every admin API route.
-import 'server-only'
-import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { cookies } from 'next/headers'
-import { cache } from 'react'
-import { createServerClient as createSSRClient } from '@supabase/ssr'
-import type { Database } from '@/types/database'
+// lib/club-auth.ts — Auth helpers backed by real Supabase
+import { createClient, createAdminSupabaseClient } from '@/lib/supabase/server'
 
-type Role = 'member' | 'bod' | 'admin' | 'superadmin'
-type MemberRow = Database['public']['Tables']['members']['Row']
-
-/** Get the current session from the request cookies */
-export const getSession = cache(async () => {
-    const cookieStore = await cookies()
-    const supabase = createSSRClient<Database>(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: {
-                get: (name) => cookieStore.get(name)?.value,
-                set: () => { },
-                remove: () => { },
-            },
-        }
-    )
-    const { data: { user } } = await supabase.auth.getUser()
-    const session = user ? { user } : null
+export async function getSession() {
+    const supabase = await createClient()
+    const { data: { session } } = await supabase.auth.getSession()
     return session
-})
-
-/**
- * Get the current member from the database.
- * Uses user_id FK (auth.users.id) — NEVER id (members.id).
- */
-export const getMember = cache(async (userId: string): Promise<MemberRow | null> => {
-    const supabase = createAdminSupabaseClient()
-    const { data, error } = await (supabase
-        .from('members' as any) as any)
-        .select('id, user_id, full_name, email, role, status, club_post, avatar_url, points, program')
-        .eq('user_id', userId) // ✅ user_id FK — NEVER .eq('id', userId)
-        .single()
-
-    if (error || !data) return null
-    return data as unknown as MemberRow
-})
-
-/**
- * assertRole — MUST be the first call in every admin API route.
- * Throws on failure — caller handles with try/catch → 403.
- */
-export async function assertRole(minRole: Role): Promise<Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>> {
-    const session = await getSession()
-    if (!session) throw new Error('UNAUTHENTICATED')
-
-    const supabase = createAdminSupabaseClient()
-    const { data: member, error } = await (supabase
-        .from('members' as any) as any)
-        .select('id, role, status, club_post')
-        .eq('user_id', session.user.id) // ✅ user_id FK — NEVER .eq('id', ...)
-        .single()
-
-    if (error || !member) throw new Error('MEMBER_NOT_FOUND')
-    if (member.status !== 'approved') throw new Error('NOT_APPROVED')
-
-    const hierarchy: Record<Role, number> = { member: 0, bod: 1, admin: 2, superadmin: 3 }
-    const memberRole = member.role as Role
-    if (hierarchy[memberRole] < hierarchy[minRole]) {
-        throw new Error('INSUFFICIENT_ROLE')
-    }
-
-    return member as Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>
 }
 
-/**
- * assertSuperadminOrPresident - used for role and club_post assignments
- */
-export async function assertSuperadminOrPresident(): Promise<Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>> {
-    const session = await getSession()
-    if (!session) throw new Error('UNAUTHENTICATED')
-
-    const supabase = createAdminSupabaseClient()
-    const { data: member, error } = await (supabase
-        .from('members' as any) as any)
-        .select('id, role, status, club_post')
-        .eq('user_id', session.user.id)
-        .single()
-
-    if (error || !member) throw new Error('MEMBER_NOT_FOUND')
-    if (member.status !== 'approved') throw new Error('NOT_APPROVED')
-
-    if (member.role !== 'superadmin' && member.club_post !== 'President') {
-        throw new Error('INSUFFICIENT_ROLE')
-    }
-
-    return member as Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>
+export async function getUser() {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    return user
 }
 
-/**
- * assertSuperadmin - strictly for superadmin-only actions
- */
-export async function assertSuperadmin(): Promise<Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>> {
-    const session = await getSession()
-    if (!session) throw new Error('UNAUTHENTICATED')
-
+export async function getMember(userId: string) {
     const supabase = createAdminSupabaseClient()
-    const { data: member, error } = await (supabase
-        .from('members' as any) as any)
-        .select('id, role, status, club_post')
-        .eq('user_id', session.user.id)
-        .single()
 
-    if (error || !member) throw new Error('MEMBER_NOT_FOUND')
-    if (member.status !== 'approved') throw new Error('NOT_APPROVED')
+    // Try to find member by user_id
+    const { data: member, error } = await supabase
+        .from('members')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle()
 
-    if (member.role !== 'superadmin') {
-        throw new Error('INSUFFICIENT_ROLE')
+    if (error) {
+        console.error('getMember error:', error)
+        return null
     }
 
-    return member as Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>
+    return member
 }
 
-/**
- * assertSuperadminOrPresidentOrAdmin - strictly for admin actions
- */
-export async function assertSuperadminOrPresidentOrAdmin(): Promise<Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>> {
-    const session = await getSession()
-    if (!session) throw new Error('UNAUTHENTICATED')
-
+export async function getMemberByEmail(email: string) {
     const supabase = createAdminSupabaseClient()
-    const { data: member, error } = await (supabase
-        .from('members' as any) as any)
-        .select('id, role, status, club_post')
-        .eq('user_id', session.user.id)
-        .single()
 
-    if (error || !member) throw new Error('MEMBER_NOT_FOUND')
-    if (member.status !== 'approved') throw new Error('NOT_APPROVED')
+    const { data: member, error } = await supabase
+        .from('members')
+        .select('*')
+        .eq('email', email)
+        .maybeSingle()
 
-    if (member.role !== 'superadmin' && member.role !== 'admin' && member.club_post !== 'President') {
-        throw new Error('INSUFFICIENT_ROLE')
+    if (error) {
+        console.error('getMemberByEmail error:', error)
+        return null
     }
 
-    return member as Pick<MemberRow, 'id' | 'role' | 'status' | 'club_post'>
+    return member
 }
 
-/** Standard error response handler for assertRole failures */
-export function handleAuthError(err: unknown): Response {
-    const message = err instanceof Error ? err.message : 'UNKNOWN_ERROR'
-    const statusMap: Record<string, number> = {
-        UNAUTHENTICATED: 401,
-        MEMBER_NOT_FOUND: 401,
-        NOT_APPROVED: 403,
-        INSUFFICIENT_ROLE: 403,
+export async function upsertMember(data: {
+    email: string
+    full_name?: string
+    avatar_url?: string
+    user_id?: string
+}) {
+    const supabase = createAdminSupabaseClient()
+
+    // Check if member exists
+    const existing = await getMemberByEmail(data.email)
+
+    // Determine role based on email
+    const assignedRole = data.email === 'sujalmainali11@gmail.com' ? 'superadmin' : 'member'
+
+    if (existing) {
+        // Update existing member
+        const { data: updated, error } = await supabase
+            .from('members')
+            .update({
+                full_name: data.full_name || existing.full_name,
+                avatar_url: data.avatar_url || existing.avatar_url,
+                user_id: data.user_id || existing.user_id,
+                role: data.email === 'sujalmainali11@gmail.com' ? 'superadmin' : existing.role, // Force superadmin if email matches
+            })
+            .eq('id', existing.id)
+            .select()
+            .single()
+
+        if (error) console.error('upsertMember update error:', error)
+        return updated || existing
+    } else {
+        // Create new member
+        const { data: created, error } = await supabase
+            .from('members')
+            .insert({
+                email: data.email,
+                full_name: data.full_name || data.email.split('@')[0],
+                avatar_url: data.avatar_url,
+                user_id: data.user_id,
+                role: assignedRole,
+                status: 'approved',
+            })
+            .select()
+            .single()
+
+        if (error) console.error('upsertMember insert error:', error)
+        return created
     }
-    return Response.json(
-        { error: message },
-        { status: statusMap[message] ?? 500 }
-    )
+}
+
+export async function assertRole(role: string) {
+    const user = await getUser()
+    if (!user) throw new Error('Unauthorized')
+
+    const member = await getMember(user.id)
+    if (!member) throw new Error('Forbidden: Member profile not found')
+
+    if (role === 'admin') {
+        if (!['superadmin', 'admin'].includes(member.role)) {
+            throw new Error('Forbidden: Admin access required')
+        }
+    } else if (member.role !== role) {
+        throw new Error(`Forbidden: ${role} role required`)
+    }
+
+    return member
+}
+
+export async function assertSuperadminOrPresident() {
+    const member = await assertRole('member') // Base check
+    if (!['superadmin', 'admin'].includes(member.role)) {
+        throw new Error('Forbidden')
+    }
+    return member
+}
+
+export async function assertSuperadminOrPresidentOrAdmin() {
+    return assertRole('admin')
+}
+
+export function handleAuthError(err: any) {
+    console.error('Auth Error:', err)
+    return Response.json({ error: 'Unauthorized or Internal Server Error' }, { status: 401 })
 }

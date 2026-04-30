@@ -1,13 +1,11 @@
-// app/portal/(protected)/feed/page.tsx — IIMS IT Club Feed Page (v4.0)
+// app/portal/(protected)/feed/page.tsx — IIMS IT Club Feed Page
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import PostComposer from '@/components/portal/PostComposer'
 import FeedPost from '@/components/portal/FeedPost'
 import { redirect } from 'next/navigation'
 import { Rss, Sparkles } from 'lucide-react'
 import Pagination from '@/components/ui/Pagination'
-import { getSession, getMember } from '@/lib/auth'
-import { Suspense } from 'react'
-import { SkeletonFeedPage } from '@/components/Skeletons'
+import { getUser, getMember } from '@/lib/club-auth'
 
 // Extracted Server Component for data fetching
 async function FeedData({ member, currentPage, pageSize }: { member: any, currentPage: number, pageSize: number }) {
@@ -43,7 +41,7 @@ async function FeedData({ member, currentPage, pageSize }: { member: any, curren
                 supabase.from('post_comments').select('post_id').in('post_id', postIds)
             ])
 
-            // EXTREME PERFORMANCE: O(1) Map Lookups instead of O(N^2) Array.filter()
+            // EXTREME PERFORMANCE: O(1) Map Lookups
             const reactionCountMap = new Map<string, number>()
             const commentCountMap = new Map<string, number>()
             const likedPostIds = new Set((userLikesData || []).map((l: any) => l.post_id))
@@ -109,10 +107,10 @@ async function FeedData({ member, currentPage, pageSize }: { member: any, curren
 
 export default async function FeedPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
     const params = await searchParams
-    const session = await getSession()
-    if (!session) redirect('/portal/login')
+    const user = await getUser()
+    if (!user) redirect('/login')
 
-    const member = await getMember(session.user.id)
+    const member = await getMember(user.id)
     if (!member) redirect('/portal/pending')
 
     const currentPage = parseInt(params.page || '1')
@@ -130,7 +128,7 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
                         Community <span className="text-cosmic-black">Discussions</span>
                     </h1>
                     <p className="text-cosmic-accent font-medium text-sm mt-2 max-w-xl">
-                        Share ideas, resources, and stay up to date with the latest ICEHC announcements.
+                        Share ideas, resources, and stay up to date with the latest club announcements.
                     </p>
                 </div>
             </div>
@@ -140,7 +138,6 @@ export default async function FeedPage({ searchParams }: { searchParams: Promise
                 memberName={(member.full_name || 'Member').split(' ')[0]}
             />
 
-            {/* Removed Suspense to bypass React DevTools Extension Bug */}
             <FeedData member={member} currentPage={currentPage} pageSize={pageSize} />
 
             <footer className="text-center pt-8 border-t border-cosmic-accent">

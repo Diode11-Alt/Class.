@@ -1,21 +1,19 @@
-// app/portal/leaderboard/page.tsx — IIMS IT Club Global Leaderboard (v4.0)
+// app/portal/leaderboard/page.tsx — IIMS IT Club Global Leaderboard
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Trophy, Zap, Crown, Award, Target } from 'lucide-react'
+import { Trophy, Zap, Crown, Target } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
 import Pagination from '@/components/ui/Pagination'
 import { cn } from '@/lib/utils'
-import { getSession } from '@/lib/auth'
-
-
+import { getUser } from '@/lib/club-auth'
 
 export default async function LeaderboardPage(props: {
     searchParams: Promise<{ page?: string }>
 }) {
     const searchParams = await props.searchParams
-    const session = await getSession()
-    if (!session) redirect('/portal/login')
+    const user = await getUser()
+    if (!user) redirect('/login')
 
     const currentPage = parseInt(searchParams.page || '1')
     const pageSize = 20
@@ -28,7 +26,7 @@ export default async function LeaderboardPage(props: {
     const { data: currentMember } = await (supabase
         .from('members'))
         .select('id, points')
-        .eq('user_id', session.user.id)
+        .eq('user_id', user.id)
         .single()
 
     // Fetch paginated members
@@ -99,7 +97,7 @@ export default async function LeaderboardPage(props: {
                                                 <div className={cn(
                                                     "w-10 h-10 rounded-sm flex items-center justify-center font-bold text-sm transition-all",
                                                     rank === 1 ? "bg-[#FFF9C4] text-[#F57F17] shadow-sm shadow-[#FFF9C4]/50 scale-110 border border-[#FFF59D]" :
-                                                        rank === 2 ? "bg-[var(--color-cosmic-light)] text-cosmic-accent border border-cosmic-accent" :
+                                                        rank === 2 ? "bg-cosmic-brand/10 text-cosmic-brand border border-cosmic-brand/20" :
                                                             rank === 3 ? "bg-[#FFECB3] text-[#FF8F00] border border-[#FFE082]" :
                                                                 "text-[#8B949E] group-hover:text-[#E6EDF3]"
                                                 )}>

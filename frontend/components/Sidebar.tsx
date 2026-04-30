@@ -1,26 +1,31 @@
 'use client';
 
 import Link from 'next/link';
-import { getAuth, signOut } from 'firebase/auth';
-import { app } from '@/lib/firebase';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 
-export default function Sidebar({ curriculum, progress, user }: { curriculum: any[], progress: string[], user: any }) {
-  const router = useRouter();
+export default function Sidebar({ challenges, progress, user }: { challenges: any[], progress: string[], user: any }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const supabase = createClient();
 
   const handleLogout = async () => {
-    const auth = getAuth(app);
-    await signOut(auth);
-    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    await supabase.auth.signOut();
     router.push('/login');
   };
+
+  // Group challenges by category
+  const categories = challenges.reduce((acc, challenge) => {
+    if (!acc[challenge.category]) acc[challenge.category] = [];
+    acc[challenge.category].push(challenge);
+    return acc;
+  }, {} as Record<string, any[]>);
 
   return (
     <div className="sidebar">
       <div className="sidebar-header">
         <div className="sidebar-logo">⚡</div>
-        <div className="sidebar-title">CyberForge</div>
+        <div className="sidebar-title">HackLab</div>
       </div>
       
       <div className="sidebar-user">
@@ -32,27 +37,17 @@ export default function Sidebar({ curriculum, progress, user }: { curriculum: an
       </div>
 
       <nav className="sidebar-nav">
-        {curriculum.map((phase) => (
-          <div key={phase.id}>
-            <div className="nav-phase-label">{phase.title}</div>
-            {phase.topics.map((topic: any) => {
-              const isCompleted = progress.includes(topic.id);
-              const isLocked = !phase.available; // Basic lock logic based on phase available
-              const isActive = pathname === `/module/${topic.id}`;
-              
-              if (isLocked) {
-                return (
-                  <div key={topic.id} className="nav-item locked">
-                    <span className="nav-check"><span className="nav-lock-icon">🔒</span></span>
-                    <span className="nav-item-text">{topic.title}</span>
-                  </div>
-                );
-              }
+        {Object.keys(categories).map((category) => (
+          <div key={category}>
+            <div className="nav-phase-label" style={{ textTransform: 'uppercase' }}>{category}</div>
+            {categories[category].map((challenge: any) => {
+              const isCompleted = progress.includes(challenge.id);
+              const isActive = pathname === `/challenge/${challenge.slug}`;
 
               return (
-                <Link key={topic.id} href={`/module/${topic.id}`} className={`nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}>
+                <Link key={challenge.id} href={`/challenge/${challenge.slug}`} className={`nav-item ${isActive ? 'active' : ''} ${isCompleted ? 'completed' : ''}`}>
                   <span className="nav-check">{isCompleted ? '✓' : ''}</span>
-                  <span className="nav-item-text">{topic.title}</span>
+                  <span className="nav-item-text">{challenge.title}</span>
                 </Link>
               );
             })}
@@ -61,7 +56,7 @@ export default function Sidebar({ curriculum, progress, user }: { curriculum: an
       </nav>
 
       <div className="sidebar-footer">
-        <button onClick={handleLogout} className="btn-logout">Sign Out</button>
+        <button onClick={handleLogout} className="btn-logout">Disconnect</button>
       </div>
     </div>
   );

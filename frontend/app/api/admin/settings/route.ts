@@ -1,7 +1,7 @@
 // app/api/admin/settings/route.ts — Admin Settings API (v4.0 Spec-Compliant)
 // Settings use key-value format per CONTEXT.md §7 site_settings table
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, handleAuthError } from '@/lib/auth'
+import { assertRole, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 

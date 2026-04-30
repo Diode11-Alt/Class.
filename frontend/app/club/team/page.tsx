@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+
+export const dynamic = 'force-dynamic';
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import Image from 'next/image'

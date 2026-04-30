@@ -23,7 +23,7 @@ export async function markNotificationRead(notificationId: string) {
         .from('notifications'))
         .update({ is_read: true })
         .eq('id', notificationId)
-        .eq('member_id', (member).id)
+        .eq('recipient_id', (member).id)
 
     revalidatePath('/portal/notifications')
     return { success: true }
@@ -47,7 +47,7 @@ export async function markAllNotificationsRead() {
     await (supabase
         .from('notifications'))
         .update({ is_read: true })
-        .eq('member_id', (member).id)
+        .eq('recipient_id', (member).id)
         .eq('is_read', false)
 
     revalidatePath('/portal/notifications')

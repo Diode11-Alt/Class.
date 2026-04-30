@@ -1,33 +1,27 @@
 // app/portal/profile/page.tsx — IIMS IT Club Profile View
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import { User, Mail, Github, Linkedin, Calendar, Edit2, ShieldCheck, Trophy, Target, Zap, ChevronRight, MapPin, Terminal } from 'lucide-react'
-import { formatDate } from '@/lib/utils'
+import { Mail, Github, Linkedin, Calendar, Edit2, ShieldCheck, Trophy, Target, Zap, ChevronRight, MapPin, Terminal } from 'lucide-react'
 import Link from 'next/link'
 import Avatar from '@/components/ui/Avatar'
 import EndorseSkillButton from '@/components/portal/profile/EndorseSkillButton'
 import DeactivateAccountButton from '@/components/portal/profile/DeactivateAccountButton'
 import { cn } from '@/lib/utils'
-import { getSession } from '@/lib/auth'
-
-type Member = any
-
-
+import { getUser } from '@/lib/club-auth'
 
 export default async function ProfilePage() {
-    const session = await getSession()
-    if (!session) redirect('/portal/login')
+    const user = await getUser()
+    if (!user) redirect('/login')
 
     const supabase = createAdminSupabaseClient()
 
-    const { data } = await supabase
+    const { data: member } = await supabase
         .from('members')
         .select('*')
-        .eq('user_id', session.user.id)
+        .eq('user_id', user.id)
         .single()
 
-    const member = data
-    if (!member) redirect('/portal/login')
+    if (!member) redirect('/login')
 
     // Get rank for profile display
     const { count: rankCount } = await supabase
@@ -124,7 +118,7 @@ export default async function ProfilePage() {
                                     <EndorseSkillButton
                                         key={skill}
                                         targetUserId={member.id}
-                                        currentUserId={session.user.id}
+                                        currentUserId={user.id}
                                         endorsements={[]}
                                         skill={skill}
                                         readOnly
@@ -189,7 +183,7 @@ export default async function ProfilePage() {
             </div>
 
             {/* Danger Zone */}
-            <DeactivateAccountButton requestedAt={member.deactivation_requested_at} />
+            <DeactivateAccountButton />
         </div>
     )
 }

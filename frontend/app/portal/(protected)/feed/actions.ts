@@ -4,7 +4,7 @@
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 
 const postSchema = z.object({
     content: z.string().min(1, 'Post cannot be empty').max(2000, 'Post exceeds character limit'),

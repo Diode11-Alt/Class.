@@ -33,6 +33,7 @@ interface SidebarProps {
 
 const navItems = [
     { href: '/portal/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+    { href: '/portal/academy', icon: GraduationCap, label: 'Academy' },
     { href: '/portal/feed', icon: Rss, label: 'Feed' },
     { href: '/portal/events', icon: Calendar, label: 'Events' },
     { href: '/portal/ctf', icon: Terminal, label: 'CTF Arena' },

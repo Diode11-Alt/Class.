@@ -1,6 +1,6 @@
 // app/api/portal/upload/route.ts — Member Upload API
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, handleAuthError } from '@/lib/auth'
+import { assertRole, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 
 export async function POST(req: NextRequest) {

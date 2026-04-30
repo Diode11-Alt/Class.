@@ -1,6 +1,6 @@
 // app/api/admin/posts/route.ts — Admin Posts API (v4.0 Spec-Compliant)
 import { NextRequest, NextResponse } from 'next/server'
-import { assertRole, handleAuthError } from '@/lib/auth'
+import { assertRole, handleAuthError } from '@/lib/club-auth'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 

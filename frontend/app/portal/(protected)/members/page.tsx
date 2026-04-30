@@ -2,18 +2,15 @@
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Users, Search, ShieldCheck, MessageSquare, MapPin, Calendar } from 'lucide-react'
+import { Users, Search, ShieldCheck, MessageSquare } from 'lucide-react'
 import Avatar from '@/components/ui/Avatar'
-import { cn } from '@/lib/utils'
-import { getSession, getMember } from '@/lib/auth'
-
-
+import { getUser, getMember } from '@/lib/club-auth'
 
 export default async function MembersDirectoryPage() {
-    const session = await getSession()
-    if (!session) redirect('/portal/login')
+    const user = await getUser()
+    if (!user) redirect('/login')
 
-    const member = await getMember(session.user.id)
+    const member = await getMember(user.id)
     if (!member) redirect('/portal/pending')
 
     const supabase = createAdminSupabaseClient()
@@ -40,7 +37,7 @@ export default async function MembersDirectoryPage() {
                         Club <span className="text-cosmic-black">Members</span>
                     </h1>
                     <p className="text-cosmic-accent font-medium text-sm mt-3 max-w-xl leading-relaxed">
-                        Browse approved ICEHC members. Click on a member to view their profile, skills, and send them a message.
+                        Browse approved club members. Click on a member to view their profile, skills, and send them a message.
                     </p>
                 </div>
 
@@ -142,7 +139,7 @@ export default async function MembersDirectoryPage() {
                         <Users className="h-8 w-8 text-cosmic-accent" />
                     </div>
                     <p className="text-cosmic-dark font-bold text-lg mb-1">No Members Yet</p>
-                    <p className="text-cosmic-accent font-medium text-sm">Be the first to join ICEHC!</p>
+                    <p className="text-cosmic-accent font-medium text-sm">Be the first to join!</p>
                 </div>
             )}
         </div>

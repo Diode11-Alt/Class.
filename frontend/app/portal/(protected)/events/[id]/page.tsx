@@ -5,7 +5,7 @@ import Link from 'next/link'
 import MarkdownRenderer from '@/components/ui/MarkdownRenderer'
 import { Calendar, MapPin, Clock, Users, ArrowLeft, ExternalLink, ShieldCheck, ChevronRight } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 import Image from 'next/image'
 
 type Event = any

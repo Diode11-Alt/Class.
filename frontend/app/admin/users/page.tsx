@@ -1,4 +1,34 @@
-import { getAllProfiles } from '@/lib/adminData';
+// app/admin/users/page.tsx — Personnel Manager (Supabase-native)
+import { createAdminSupabaseClient } from '@/lib/supabase/server';
+import { assertRole } from '@/lib/club-auth';
+
+async function getAllProfiles() {
+  await assertRole('admin');
+  const supabase = createAdminSupabaseClient();
+
+  const { data: members, error } = await supabase
+    .from('members')
+    .select('id, user_id, full_name, email, role, status, points, created_at')
+    .order('created_at', { ascending: false });
+
+  if (error || !members) return [];
+
+  // Get completion counts per member
+  const { data: progress } = await supabase
+    .from('module_progress')
+    .select('member_id');
+
+  const completionMap: Record<string, number> = {};
+  (progress || []).forEach((p: any) => {
+    completionMap[p.member_id] = (completionMap[p.member_id] || 0) + 1;
+  });
+
+  return members.map(m => ({
+    ...m,
+    completedModules: completionMap[m.id] || 0,
+    xp: m.points || 0,
+  }));
+}
 
 export default async function AdminUsersPage() {
   const profiles = await getAllProfiles();

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import Avatar from '@/components/ui/Avatar'
 import EndorseSkillButton from '@/components/portal/profile/EndorseSkillButton'
 import { cn } from '@/lib/utils'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/lib/club-auth'
 
 type Member = any
 

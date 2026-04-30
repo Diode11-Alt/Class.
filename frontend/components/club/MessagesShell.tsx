@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import ConversationList from '@/components/portal/ConversationList'
+import ConversationList from '@/components/club/ConversationList'
 import { cn } from '@/lib/utils'
 
 interface MessagesShellProps {

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { getSession } from '@/lib/auth'
+import { getSession } from '@/lib/club-auth'
 import { z } from 'zod'
 
 export async function POST(req: NextRequest, props: { params: Promise<{ id: string }> }) {

@@ -1,20 +1,18 @@
-// app/portal/resources/page.tsx — IIMS IT Club Document Archive (v4.0)
+// app/portal/resources/page.tsx — IIMS IT Club Document Archive
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
 import ResourcesClient from '@/components/portal/ResourcesClient'
 import { redirect } from 'next/navigation'
 import Pagination from '@/components/ui/Pagination'
-import { getSession, getMember } from '@/lib/auth'
-
-
+import { getUser, getMember } from '@/lib/club-auth'
 
 export default async function ResourcesPage(props: {
     searchParams: Promise<{ page?: string }>
 }) {
     const searchParams = await props.searchParams
-    const session = await getSession()
-    if (!session) redirect('/portal/login')
+    const user = await getUser()
+    if (!user) redirect('/login')
 
-    const member = await getMember(session.user.id)
+    const member = await getMember(user.id)
     if (!member) redirect('/portal/pending')
 
     const currentPage = parseInt(searchParams.page || '1')
@@ -24,7 +22,7 @@ export default async function ResourcesPage(props: {
 
     const supabase = createAdminSupabaseClient()
 
-    // Fetch documents with .range() for pagination
+    // Fetch documents
     const { data: docs, count } = await supabase
         .from('documents')
         .select('*', { count: 'exact' })

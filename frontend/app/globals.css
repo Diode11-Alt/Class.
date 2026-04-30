@@ -1,53 +1,57 @@
 /* ============================================================
-   CyberForge Academy — "Modern Academy" Light Theme
+   CyberForge Academy — Pro Cybersecurity Dark Theme
    Typography: Fraunces (headers) + DM Sans (body) + JetBrains Mono (code)
-   Palette: Oxford Blue #002147, Emerald #10B981, Alabaster #F9FAFB
+   Palette: Deep Space #050505, Neon Green #00ff88, Cosmic Purple #7c3aed
    ============================================================ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* ── RESET & BASE ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  /* Brand */
-  --oxford: #002147;
-  --oxford-light: #003366;
-  --oxford-faded: #00214711;
-  --emerald: #10B981;
-  --emerald-dark: #059669;
-  --emerald-light: #D1FAE5;
-  --amber: #F59E0B;
-  --amber-light: #FEF3C7;
-  --red: #EF4444;
-  --red-light: #FEE2E2;
+  /* Brand - Cyberpunk / Terminal Motif */
+  --oxford: #ffffff; /* Re-mapped to white for primary headings */
+  --oxford-light: #e2e8f0;
+  --oxford-faded: rgba(255, 255, 255, 0.05);
+  --emerald: #00ff88; /* Primary Accent: Neon Green */
+  --emerald-dark: #00cc6a;
+  --emerald-light: rgba(0, 255, 136, 0.15);
+  --amber: #f59e0b;
+  --amber-light: rgba(245, 158, 11, 0.15);
+  --red: #ef4444;
+  --red-light: rgba(239, 68, 68, 0.15);
 
-  /* Neutrals */
-  --bg: #F9FAFB;
-  --bg-card: #FFFFFF;
-  --bg-sidebar: #FFFFFF;
-  --border: #E5E7EB;
-  --border-hover: #D1D5DB;
-  --text-primary: #111827;
-  --text-secondary: #6B7280;
-  --text-muted: #9CA3AF;
+  /* Neutrals - Deep Space */
+  --bg: #07090f;
+  --bg-card: #0c0e15;
+  --bg-sidebar: #0a0c12;
+  --border: #1e293b;
+  --border-hover: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
   /* Sizing */
   --sidebar-width: 280px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 4px; /* Brutalist sharper corners */
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 12px rgba(0,0,0,0.07);
-  --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
-  --shadow-xl: 0 20px 60px rgba(0,0,0,0.1);
+  --shadow-sm: 0 4px 20px rgba(0, 255, 136, 0.05);
+  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.8);
 
   /* Transitions */
-  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-html { font-size: 16px; }
+html { font-size: 16px; color-scheme: dark; }
 body {
   font-family: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
@@ -55,6 +59,7 @@ body {
   line-height: 1.6;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3 {
@@ -87,7 +92,7 @@ a:hover { text-decoration: underline; }
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #F0F4FF 0%, #F9FAFB 50%, #ECFDF5 100%);
+  background: linear-gradient(135deg, #07090f 0%, #0c0e15 50%, #050a08 100%);
   padding: 2rem;
 }
 
@@ -155,8 +160,8 @@ a:hover { text-decoration: underline; }
 }
 .form-group input:focus {
   outline: none;
-  border-color: var(--oxford);
-  box-shadow: 0 0 0 3px rgba(0,33,71,0.08);
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.15);
 }
 .form-group input::placeholder { color: var(--text-muted); }
 
@@ -165,20 +170,47 @@ a:hover { text-decoration: underline; }
   padding: 0.75rem;
   border: none;
   border-radius: var(--radius-sm);
-  background: var(--oxford);
-  color: #fff;
+  background: var(--emerald);
+  color: #000;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
   transition: background 0.2s var(--ease), transform 0.15s var(--ease);
   margin-top: 0.5rem;
 }
 .btn-primary:hover {
-  background: var(--oxford-light);
+  background: var(--emerald-dark);
   transform: translateY(-1px);
 }
 .btn-primary:active { transform: translateY(0); }
+.btn-google {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.btn-google:hover {
+  background: var(--bg);
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+}
+.btn-google img {
+  width: 18px;
+  height: 18px;
+}
 
 .auth-switch {
   text-align: center;
@@ -853,4 +885,14 @@ a:hover { text-decoration: underline; }
   .keypoints-list { grid-template-columns: 1fr; }
   .resources-grid { grid-template-columns: 1fr; }
   .progress-overview { flex-direction: column; }
+}
+
+/* ── UTILITY CLASSES ── */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@layer utilities {
+  .bg-cosmic-brand {
+    background-color: #002147;
+  }
 }

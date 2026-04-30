@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { createAdminSupabaseClient } from '@/lib/supabase/server'
-import { getSession, getMember } from '@/lib/auth'
+import { getSession, getMember } from '@/lib/club-auth'
 import { flagSubmitLimiter } from '@/lib/ratelimit'
 import { ctfSubmitSchema } from '@/lib/validations'
 import { hashFlag } from '@/lib/crypto'
